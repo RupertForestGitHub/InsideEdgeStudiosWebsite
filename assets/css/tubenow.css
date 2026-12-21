@@ -1,0 +1,55 @@
+.tube-screen {
+  width: min(100%, 345px);
+  height: auto;
+  margin-inline: auto;
+  border: 5px solid var(--ink);
+  border-radius: 7% / 5%;
+  box-shadow: 0 22px 46px #07163030;
+}
+.hero .tube-screen { width: min(100%, 405px); border-radius: 6%; }
+.tube-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem 2rem;
+  padding: 1.25rem;
+  background: var(--navy);
+  color: white;
+}
+.tube-links a { font-weight: 700; text-decoration: none; padding-block: .4rem; }
+.tube-links a:hover, .tube-links a:focus-visible { text-decoration: underline; text-underline-offset: .3rem; }
+.tube-stop:nth-child(odd) { background: white; }
+.tube-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: center;
+  gap: clamp(2rem,6vw,6rem);
+  padding-block: clamp(3rem,6vw,5rem);
+  max-width: 1020px;
+}
+.tube-row p:not(.eyebrow) { font-size: 1.1rem; color: #41516b; }
+.tube-row .eyebrow { color: var(--blue); }
+.tube-row .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: .65rem;
+  height: .65rem;
+  border: 3px solid var(--red);
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: .7rem;
+}
+.tube-map { text-align: center; border: none; padding: 0; margin: 0; min-width: 0; }
+.tube-map legend, .tube-map input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+.tube-map label { display: inline-block; padding: .65rem 1rem; cursor: pointer; font-weight: 700; border-radius: 2rem; background: var(--paper); }
+.tube-map input:checked + label { background: var(--navy); color: white; }
+.tube-map input:focus-visible + label { outline: 3px solid var(--blue-light); outline-offset: 2px; }
+.tube-map img { margin-top: 1.25rem; }
+#plain:checked ~ img:last-child, #help:checked ~ img:first-of-type { display: none; }
+@media (min-width: 761px) {
+  .tube-stop:nth-child(even) .tube-row > div:last-child { order: -1; }
+}
+@media (max-width: 760px) {
+  .tube-row { grid-template-columns: minmax(0,1fr); max-width: 520px; }
+  .tube-links { gap: .25rem 1rem; font-size: .92rem; }
+}
