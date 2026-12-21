@@ -38,3 +38,43 @@
   .studio-product-copy .button{grid-column:2;grid-row:4/7;align-self:start;justify-self:end;margin:0;white-space:nowrap}
 }
 @media(max-width:760px){.studio-home-hero h1{font-size:clamp(1.82rem,8.2vw,2.55rem);letter-spacing:-.045em}.studio-home-hero h1 span+span{margin-top:.12em}}
+
+/* Studio collections */
+.studio-home-page section[id] { scroll-margin-top: 84px; }
+.studio-home-actions .everyday-link { background: #88efdc; color: #071630; }
+.studio-section-heading { flex-wrap: wrap; }
+.everyday { background: #e6f6f4; padding-block: clamp(3rem,5vw,4.5rem); }
+.everyday .eyebrow.dark { color: #05695f; }
+.everyday-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,440px),1fr)); gap: 1.25rem; }
+.everyday-grid article {
+  display: flex; align-items: flex-start; gap: 1.4rem; padding: clamp(1.4rem,3vw,2rem);
+  background: white; border: 1px solid #c9e5e1; border-radius: 28px;
+  box-shadow: 0 12px 32px #073d3910;
+}
+.everyday-grid img { flex: none; border-radius: 23%; box-shadow: 0 6px 16px #07163024; }
+.everyday-grid h3 { margin: .4rem 0 .65rem; font-size: 1.8rem; }
+.everyday-grid p { margin: 0; }
+.everyday-grid p:last-child { color: var(--muted); }
+@media (max-width: 520px) {
+  .everyday-grid article { flex-direction: column; }
+  .studio-nav .studio-brand { font-size: .93rem; }
+  .studio-nav .studio-nav-link { font-size: .75rem; }
+  .studio-nav .nav { gap: .5rem; flex-wrap: wrap; }
+}
+
+.play-link { align-self: center; color: white; font-weight: 750; text-underline-offset: .3em; }
+.playground { padding-block: clamp(2rem,5vw,4rem); background: #f4f7fb; }
+.game-panel {
+  display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 2rem;
+  padding: clamp(1.5rem,4vw,3.5rem); border-radius: 28px; color: white;
+  background: radial-gradient(circle at 85% 40%,#164780,transparent 48%),#081931;
+}
+.game-panel .eyebrow { color: #ffb673; }
+.game-panel h2 { font-size: clamp(2rem,4vw,3.5rem); color: white; }
+.game-panel p:not(.eyebrow) { color: #d7eaff; margin: 1rem 0 1.5rem; }
+.game-panel .button { background: #ffb673; color: #081931; gap: .75rem; }
+.game-panel svg { width: 100%; }
+@media(max-width:760px) {
+  .game-panel { grid-template-columns: 1fr; gap: 1rem; }
+  .game-panel svg { grid-row: 1; max-width: 260px; justify-self: center; }
+}
