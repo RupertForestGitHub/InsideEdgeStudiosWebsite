@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Short Track Speed Skating — 111.12m Time Trial, 500m (4.5-Lap) & 1000m (9-Lap) Races (Nottingham Ice Racing Club)</title>
 <style>
   :root {
@@ -692,6 +692,8 @@
     backdrop-filter: blur(6px);
   }
   #intro.show { display: flex; }
+  #intro { touch-action: pan-y; }   /* V1.40: the page scrolls on touch screens */
+  body.touch-ui .intro-actions { position: sticky; bottom: -14px; background: rgba(9, 17, 30, 0.97); padding: 8px 0 4px; z-index: 2; }
   .intro-panel {
     width: min(1640px, 100%);
     margin: auto;
@@ -753,14 +755,73 @@
     from { box-shadow: 0 0 0 rgba(249, 115, 22, 0); }
     to   { box-shadow: 0 0 22px rgba(249, 115, 22, 0.75); }
   }
+
+  /* V1.39: touch controls for phones and tablets */
+  body.touch-ui { touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  @supports (height: 100dvh) { body.touch-ui { height: 100dvh; } }
+  #touch-controls { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 12; pointer-events: none; --tc: clamp(60px, 17vh, 96px); }
+  body.touch-ui #touch-controls { display: block; }
+  .tc-btn { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: var(--tc); height: var(--tc); border-radius: 50%;
+    background: rgba(12, 24, 42, 0.55); border: 2px solid rgba(56, 189, 248, 0.55); color: #f1f5f9; font-size: calc(var(--tc) * 0.36); font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; line-height: 1; pointer-events: auto; touch-action: none;
+    -webkit-user-select: none; user-select: none; backdrop-filter: blur(6px); cursor: pointer; padding: 0; font-family: inherit; }
+  .tc-btn small { font-size: calc(var(--tc) * 0.16); letter-spacing: 1px; margin-top: 3px; opacity: 0.85; font-weight: 700; }
+  .tc-btn.active { background: rgba(56, 189, 248, 0.85); color: #09111e; border-color: #e0f2fe; transform: scale(0.95); }
+  #tc-left  { left: calc(12px + env(safe-area-inset-left, 0px)); }
+  #tc-right { left: calc(12px + var(--tc) + 12px + env(safe-area-inset-left, 0px)); }
+  #tc-go    { right: calc(12px + env(safe-area-inset-right, 0px)); width: calc(var(--tc) * 1.2); height: calc(var(--tc) * 1.2); border-color: rgba(34, 197, 94, 0.75); }
+  #tc-go.active { background: rgba(34, 197, 94, 0.9); }
+  #tc-brake { right: calc(12px + var(--tc) * 1.2 + 12px + env(safe-area-inset-right, 0px)); border-color: rgba(239, 68, 68, 0.75); }
+  #tc-brake.active { background: rgba(239, 68, 68, 0.9); color: #fff; }
+  body.touch-ui .controls-guide { display: none; }
+  body.touch-ui .hud-bottom { justify-content: center; bottom: 8px; }
+  body.touch-ui .gauge-panel { padding: 6px 12px; gap: 12px; }
+  body.touch-ui .gauge-item { min-width: 78px; gap: 3px; }
+  .touch-only { display: none; }
+  body.touch-ui .touch-only { display: table; }
+  body.touch-ui .kb-only { display: none; }
+  .touch-note { display: none; margin-top: 8px; font-size: 0.82rem; color: #bae6fd; }
+  @media (max-height: 560px) {
+    body.touch-ui .hud-top { top: 4px; left: 8px; right: 8px; gap: 6px; }
+    body.touch-ui .hud-card { padding: 4px 8px; }
+    body.touch-ui .hud-actions { gap: 3px; }
+    body.touch-ui .hud-actions button.btn { padding: 4px 6px; font-size: 10px; gap: 3px; }
+    body.touch-ui .gauge-panel { padding: 4px 8px; gap: 8px; }
+    body.touch-ui .gauge-item { min-width: 62px; }
+    body.touch-ui .hud-bottom { bottom: 4px; }
+  }
+  #rotate-hint { display: none; position: absolute; inset: 0; z-index: 60; background: rgba(9, 17, 30, 0.96); color: #f1f5f9;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; font-size: 1.05rem; font-weight: 600; }
+  #rotate-hint.show { display: flex; }
+  #rotate-hint .rh-icon { font-size: 3rem; }
 </style>
 </head>
 <body>
+<noscript><div style="position:fixed;inset:0;z-index:99;background:#09111e;color:#f1f5f9;padding:24px;font:16px system-ui,sans-serif">
+<b>This game needs JavaScript.</b><br><br>If you opened this file from an email, the Files app or a preview, the preview blocks scripts. Open it in a browser (Safari or Chrome) from the website instead.</div></noscript>
+<div id="err-banner" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7f1d1d;color:#fff;font:12px/1.4 system-ui,sans-serif;padding:8px 12px;pointer-events:auto"></div>
+<script>
+// shows any start-up script error on screen (helps diagnose problems on phones)
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('err-banner'); if (!b) return;
+  b.style.display = 'block';
+  b.textContent = 'Script error: ' + (e.message || 'unknown') + (e.lineno ? ' (line ' + e.lineno + ')' : '');
+});
+</script>
 
 <div id="game-container">
   <canvas id="rinkCanvas" role="img" aria-label="Top-down view of the short track speed skating rink"></canvas>
 
   <div id="toast">Zamboni Resurfacing Ice & Resetting Blocks</div>
+
+  <!-- V1.39: on-screen controls for touch devices (shown automatically on phones and tablets) -->
+  <div id="touch-controls" aria-hidden="true">
+    <button type="button" class="tc-btn" id="tc-left" data-act="comma" tabindex="-1">◀<small>LEFT</small></button>
+    <button type="button" class="tc-btn" id="tc-right" data-act="period" tabindex="-1">▶<small>RIGHT</small></button>
+    <button type="button" class="tc-btn" id="tc-brake" data-act="s" tabindex="-1">■<small>BRAKE</small></button>
+    <button type="button" class="tc-btn" id="tc-go" data-act="w" tabindex="-1">▲<small>GO</small></button>
+  </div>
+  <div id="rotate-hint"><div class="rh-icon">📱↻</div><div>Please turn your phone sideways<br>to play in landscape</div></div>
 
   <!-- V1.17: Introduction / instructions & set-up page (shown at start, re-open with the Instructions button) -->
   <div id="intro" class="show" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -771,8 +832,14 @@
       <div class="intro-cols">
         <section>
           <h2>Controls</h2>
-          <p><strong>Best played on a PC or Mac.</strong> Skating, steering and braking require a physical keyboard.</p>
-          <table class="intro-keys">
+          <table class="intro-keys touch-only">
+            <tr><td><kbd>◀</kbd> <kbd>▶</kbd></td><td>Lean and turn left / right (bottom left of the screen; corners are anticlockwise, so mostly left)</td></tr>
+            <tr><td><kbd>▲ GO</kbd></td><td>Skate forwards (hold to keep skating; tap repeatedly for the standing start and the race boost)</td></tr>
+            <tr><td><kbd>■ BRAKE</kbd></td><td>Brake / slow down. Brake while turning at speed for a hockey stop</td></tr>
+            <tr><td><kbd>🚜</kbd></td><td>Tap the <b>Ice Clean</b> button at the top to send the Zamboni to clean the ice and put the blocks back</td></tr>
+            <tr><td><kbd>1–4</kbd></td><td>Tap the line buttons to choose a racing line (Racing Lines Demo)</td></tr>
+          </table>
+          <table class="intro-keys kb-only">
             <tr><td><kbd class="k-fwd">W</kbd></td><td>Skate forwards (hold to keep skating)</td></tr>
             <tr><td><kbd class="k-brake">S</kbd></td><td>Brake / slow down</td></tr>
             <tr><td><kbd class="k-left">&lt;</kbd> <kbd class="k-right">&gt;</kbd></td><td>Lean and turn left / right (corners are anticlockwise, so mostly left)</td></tr>
@@ -805,18 +872,26 @@
       <div class="intro-setup">
         <h2>Set-up</h2>
         <div class="setup-row">
-          <div class="setup-group">
+          <div class="setup-group kb-only">
             <div class="setup-label">Forwards / brake keys</div>
             <div class="seg" data-setting="brake">
               <button type="button" class="btn" data-value="s">W / S</button>
               <button type="button" class="btn" data-value="x">W / X</button>
             </div>
           </div>
-          <div class="setup-group">
+          <div class="setup-group kb-only">
             <div class="setup-label">Left / right turn keys</div>
             <div class="seg" data-setting="turn">
               <button type="button" class="btn" data-value="angle">&lt; / &gt;</button>
               <button type="button" class="btn" data-value="arrows">← / →</button>
+            </div>
+          </div>
+          <div class="setup-group">
+            <div class="setup-label">Touch controls (phones &amp; tablets)</div>
+            <div class="seg" data-setting="touch">
+              <button type="button" class="btn" data-value="auto">Auto</button>
+              <button type="button" class="btn" data-value="on">On</button>
+              <button type="button" class="btn" data-value="off">Off</button>
             </div>
           </div>
           <div class="setup-group">
@@ -843,7 +918,7 @@
 
       <div class="intro-actions">
         <button type="button" class="btn primary" id="intro-start">▶ Start</button>
-        <div class="intro-hint">Press Enter to start · open this page again any time with the ❓ Instructions button</div>
+        <div class="intro-hint"><span id="intro-hint-start">Press Enter to start</span> · open this page again any time with the ❓ Instructions button</div>
       </div>
     </div>
   </div>
@@ -1129,10 +1204,12 @@
 
   function resizeCanvas() {
     const container = document.getElementById('game-container');
-    const padX = 36;
-    const padY = 136;
-    const availW = Math.max(640, container.clientWidth - padX);
-    const availH = Math.max(360, container.clientHeight - padY);
+    const touchUI = document.body.classList.contains('touch-ui');   // V1.39: smaller margins and minimums on phones/tablets
+    const compact = touchUI && container.clientHeight < 560;
+    const padX = touchUI ? 16 : 36;
+    const padY = compact ? 92 : 136;
+    const availW = Math.max(touchUI ? 320 : 640, container.clientWidth - padX);
+    const availH = Math.max(touchUI ? 200 : 360, container.clientHeight - padY);
 
     ppm = Math.min(availW / (RINK_LENGTH + 2.4), availH / (RINK_WIDTH + 2.4));
     canvasWidth = Math.round((RINK_LENGTH + 2.4) * ppm);
@@ -3139,9 +3216,9 @@
   const starterNote = document.getElementById('starter-note');
 
   function showStarterBanner(sub, main, note, stateClass = '') {
-    starterSub.textContent = sub;
+    starterSub.textContent = kbTxt(sub);
     starterMain.textContent = main;
-    starterNote.textContent = note;
+    starterNote.textContent = kbTxt(note);
     starterBanner.className = 'show' + (stateClass ? ` ${stateClass}` : '');
   }
 
@@ -6910,7 +6987,7 @@
     mild: { label: 'Medium', turnScale: 0.88, leanInScale: 0.72 },
     fast: { label: 'High', turnScale: 1.0,  leanInScale: 1.0 }    // the original handling
   };
-  const settings = { brake: 's', turn: 'angle', sensitivity: 'mild', racePenalties: true, rinkClub: 'nottingham' };   // V1.18: Mild by default; V1.23: race penalties
+  const settings = { brake: 's', turn: 'angle', sensitivity: 'mild', racePenalties: true, rinkClub: 'nottingham', touch: 'auto' };   // V1.39: touch controls Auto/On/Off; V1.18: Mild by default; V1.23: race penalties
   try {
     const sv = JSON.parse(localStorage.getItem(SETTINGS_KEY));
     if (sv) {
@@ -6918,6 +6995,7 @@
       if (sv.turn === 'angle' || sv.turn === 'arrows') settings.turn = sv.turn;
       if (TURN_SENSITIVITY[sv.sensitivity]) settings.sensitivity = sv.sensitivity;
       if (typeof sv.racePenalties === 'boolean') settings.racePenalties = sv.racePenalties;
+      if (sv.touch === 'auto' || sv.touch === 'on' || sv.touch === 'off') settings.touch = sv.touch;   // V1.39
       if (typeof sv.rinkClub === 'string' && RINK_CLUBS[sv.rinkClub]) settings.rinkClub = sv.rinkClub;
       if (typeof sv.lastName === 'string') settings.lastName = sv.lastName.slice(0, 16);   // V1.37
       if (sv.raceDistance === 500 || sv.raceDistance === 1000) { settings.raceDistance = sv.raceDistance; raceDistance = sv.raceDistance; }   // V1.35
@@ -6953,6 +7031,120 @@
     boost: document.getElementById('key-boost')
   };
 
+  // V1.39: shared by the keyboard and the on-screen touch buttons
+  function pressAct(act, repeat) {
+    if (act === 'w' && iceClosed()) {      // V1.32: no pads, no skating
+      if (!repeat) { initAudio(); refereeNoPads(); }
+      keys.w = true;
+      keyElements.w.classList.add('active');
+    } else if (act === 'w') {
+      if (!repeat) {
+        registerStartTap();   // V2: each fresh W press is a stride tap during the standing start
+        registerWPress();     // V3: rapid W taps after the start stage trigger boost
+      }
+      keys.w = true;
+      keyElements.w.classList.add('active');
+    } else if (act === 's') {
+      keys.s = true;
+      keyElements.s.classList.add('active');
+    } else if (act === 'comma') {
+      keys.comma = true;
+      keyElements.comma.classList.add('active');
+    } else if (act === 'period') {
+      keys.period = true;
+      keyElements.period.classList.add('active');
+    } else if (act === 'r') {
+      startZamboniResurface();
+    }
+  }
+  function releaseAct(act) {
+    if (act === 'w') { keys.w = false; keyElements.w.classList.remove('active'); }
+    else if (act === 's') { keys.s = false; keyElements.s.classList.remove('active'); }
+    else if (act === 'comma') { keys.comma = false; keyElements.comma.classList.remove('active'); }
+    else if (act === 'period') { keys.period = false; keyElements.period.classList.remove('active'); }
+  }
+
+  // V1.39: touch device support. Auto = on-screen buttons on phones/tablets (and whenever the screen is touched), hidden again if a
+  // keyboard key is used. Can be forced On or Off in the set-up page.
+  const touchState = {
+    coarse: !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints > 0 && !(window.matchMedia && window.matchMedia('(hover: hover)').matches)),
+    lastInputTouch: null,
+    lastKey() { if (this.lastInputTouch !== false) { this.lastInputTouch = false; updateTouchMode(); } },
+    lastTouch() { if (this.lastInputTouch !== true) { this.lastInputTouch = true; updateTouchMode(); } },
+    on: false
+  };
+  const tcEl = document.getElementById('touch-controls');
+  const rotateEl = document.getElementById('rotate-hint');
+  const startPromptEl = document.getElementById('start-prompt');
+  const holdPromptEl = document.getElementById('hold-prompt');
+  const PROMPT_START_KB = startPromptEl.innerHTML, PROMPT_HOLD_KB = holdPromptEl.innerHTML;
+  // V1.40: the instructions page says GO instead of W on touch devices
+  const introTextOrig = new Map();
+  function introWording(want) {
+    const w = document.createTreeWalker(document.querySelector('#intro .modes-list'), NodeFilter.SHOW_TEXT);
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach((n) => {
+      if (!introTextOrig.has(n)) { if (!/\bW\b/.test(n.nodeValue)) return; introTextOrig.set(n, n.nodeValue); }
+      n.nodeValue = want ? introTextOrig.get(n).replace(/\bW\b/g, 'GO') : introTextOrig.get(n);
+    });
+    document.querySelectorAll('#intro .modes-list b').forEach((el) => {
+      if (!el.__orig && !/\bW\b/.test(el.textContent)) return;
+      el.__orig = el.__orig || el.textContent;
+      el.textContent = want ? el.__orig.replace(/\bW\b/g, 'GO') : el.__orig;
+    });
+  }
+  function updateTouchMode() {
+    const mode = settings.touch || 'auto';
+    const want = mode === 'on' ? true : mode === 'off' ? false : (touchState.lastInputTouch === null ? touchState.coarse : touchState.lastInputTouch);
+    if (want !== touchState.on) {
+      touchState.on = want;
+      document.body.classList.toggle('touch-ui', want);
+      startPromptEl.innerHTML = want ? 'Tap <kbd>GO</kbd> repeatedly to accelerate!' : PROMPT_START_KB;
+      holdPromptEl.innerHTML = want ? 'Hold <kbd>GO</kbd> to skate forwards' : PROMPT_HOLD_KB;
+      const h = document.getElementById('intro-hint-start'); if (h) h.textContent = want ? 'Tap Start' : 'Press Enter to start';
+      if (!want) tcEl.querySelectorAll('.tc-btn').forEach((b) => { releaseAct(b.dataset.act); b.classList.remove('active'); });
+      introWording(want);
+      resizeCanvas();
+      if (typeof fitIntro === 'function') fitIntro();
+    }
+    updateRotateHint();
+  }
+  function updateRotateHint() {
+    let intro = false; try { intro = introOpen; } catch (_) {}
+    const portraitPhone = touchState.on && window.innerWidth < window.innerHeight && window.innerWidth < 600 && !intro;
+    rotateEl.classList.toggle('show', portraitPhone);
+  }
+  setInterval(updateRotateHint, 400);
+  window.addEventListener('orientationchange', () => setTimeout(() => { resizeCanvas(); updateRotateHint(); }, 250));
+  // any touch on the screen switches the buttons on (Auto mode)
+  window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') touchState.lastTouch(); }, true);
+  window.addEventListener('contextmenu', (e) => { if (touchState.on) e.preventDefault(); });
+  tcEl.querySelectorAll('.tc-btn').forEach((btn) => {
+    const act = btn.dataset.act;
+    let held = null;      // pointer id currently holding this button
+    const down = (e) => {
+      e.preventDefault();
+      if (held !== null || board.open || introOpen) return;
+      held = e.pointerId;
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      btn.classList.add('active');
+      initAudio();
+      pressAct(act, false);
+      if (navigator.vibrate && act !== 'w') { try { navigator.vibrate(8); } catch (_) {} }
+    };
+    const up = (e) => {
+      if (held === null || (e && e.pointerId !== undefined && e.pointerId !== held)) return;
+      held = null;
+      btn.classList.remove('active');
+      releaseAct(act);
+    };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('lostpointercapture', up);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
   window.addEventListener('keydown', (e) => {
     if (board.open) {                        // V1.37: typing a name for the leaderboard
       if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); closeNameEntry(true); }
@@ -6972,51 +7164,17 @@
     }
 
     const act = keyAction(e);
-    if (act === 'w' && iceClosed()) {      // V1.32: no pads, no skating
-      if (!e.repeat) { initAudio(); refereeNoPads(); }
-      keys.w = true;
-      keyElements.w.classList.add('active');
-    } else if (act === 'w') {
-      if (!e.repeat) {
-        registerStartTap();   // V2: each fresh W press is a stride tap during the standing start
-        registerWPress();     // V3: rapid W taps after the start stage trigger boost
-      }
-      keys.w = true;
-      keyElements.w.classList.add('active');
-    } else if (act === 's') {
-      keys.s = true;
-      keyElements.s.classList.add('active');
-    } else if (act === 'comma') {
-      if (e.key.startsWith('Arrow')) e.preventDefault();
-      keys.comma = true;
-      keyElements.comma.classList.add('active');
-    } else if (act === 'period') {
-      if (e.key.startsWith('Arrow')) e.preventDefault();
-      keys.period = true;
-      keyElements.period.classList.add('active');
-    } else if (act === 'r') {
-      startZamboniResurface();
-    } else if (e.code === 'Space') {
+    if (act) touchState.lastKey();          // V1.39: a real key press hides the touch buttons (Auto mode)
+    if (act === 'comma' || act === 'period') { if (e.key.startsWith('Arrow')) e.preventDefault(); }
+    if (act) pressAct(act, e.repeat);
+    else if (e.code === 'Space') {
       // V3: Space no longer restarts practice or boosts a race — use the ↺ Reset button to restart.
       e.preventDefault();
     }
   });
 
   window.addEventListener('keyup', (e) => {
-    const act = keyAction(e);
-    if (act === 'w') {
-      keys.w = false;
-      keyElements.w.classList.remove('active');
-    } else if (act === 's') {
-      keys.s = false;
-      keyElements.s.classList.remove('active');
-    } else if (act === 'comma') {
-      keys.comma = false;
-      keyElements.comma.classList.remove('active');
-    } else if (act === 'period') {
-      keys.period = false;
-      keyElements.period.classList.remove('active');
-    }
+    releaseAct(keyAction(e));
   });
 
   // ---- V1.17: introduction / instructions page & set-up ----
@@ -7038,6 +7196,7 @@
     document.querySelectorAll('#intro .k-left').forEach((el) => { el.textContent = l; });
     document.querySelectorAll('#intro .k-right').forEach((el) => { el.textContent = r; });
     applyRinkClub();   // V1.24
+    updateTouchMode();   // V1.39
   }
   // V1.24: logo thumbnails on the rink club buttons
   document.querySelectorAll('#intro .club-seg button').forEach((b) => {
@@ -7147,6 +7306,7 @@
   function releaseAllKeys() {
     for (const k of Object.keys(keys)) keys[k] = false;
     for (const el of Object.values(keyElements)) if (el) el.classList.remove('active');
+    document.querySelectorAll('.tc-btn.active').forEach((b) => b.classList.remove('active'));
   }
   window.addEventListener('blur', releaseAllKeys);
   document.addEventListener('visibilitychange', () => {
@@ -7462,9 +7622,11 @@
   }
 
   let toastTimer = null;
+  // V1.39: on touch devices the on-screen GO button replaces the W key in messages
+  function kbTxt(t) { try { return touchState.on ? String(t).replace(/\bW\b/g, 'GO') : t; } catch (_) { return t; } }
   function showToast(msg) {
     const toast = document.getElementById('toast');
-    toast.textContent = msg;
+    toast.textContent = kbTxt(msg);
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
